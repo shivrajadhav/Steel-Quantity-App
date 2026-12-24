@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:search" content="Construction steel-quantity calculator for footings, columns, beams, slabs, staircases and chajjas. A person enters member sizes and reinforcement from a structural drawing and it computes bar-bending schedules, steel weight, a 12 m bar cutting plan, and exports Excel/PDF schedules. Locked behind a one-time installation key on first use.">
+<title>Steel Quantity – Footing, Column, Beam, Slab</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#d84315">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#faf7f5;--card:#fff;--tx:#201a18;--mut:#6b5f5a;--pri:#d84315;--pc:#ffe0d6;--bd:#e4d9d4;--ok:#2e7d32;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1412;--card:#251d1a;--tx:#f1e7e3;--mut:#b5a7a1;--pri:#ff8a65;--pc:#4a2a20;--bd:#3a2f2b;--ok:#81c784;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1a1412;--card:#251d1a;--tx:#f1e7e3;--mut:#b5a7a1;--pri:#ff8a65;--pc:#4a2a20;--bd:#3a2f2b;--ok:#81c784;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0 auto;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,-apple-system,Roboto,sans-serif;max-width:620px;padding:0 10px 60px}
+h1{font-size:18px;margin:14px 0 2px}h2{font-size:15px;margin:14px 0 6px}.sub{color:var(--mut);font-size:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;margin-bottom:8px}
+label{display:block;font-size:11px;color:var(--mut);margin-top:6px}
+input,select{width:100%;padding:8px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:14px}
+.row{display:flex;gap:6px}.row>*{flex:1}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+button{background:var(--pri);color:#fff;border:0;border-radius:9px;padding:10px 12px;font-size:13px;font-weight:600;margin:6px 6px 0 0}
+button.s{background:var(--pc);color:var(--tx)}button.x{background:none;color:var(--mut);padding:2px 8px;margin:0;font-size:16px}
+.tabs{display:flex;gap:4px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:8px 0;z-index:5}
+.tabs button{flex:1;margin:0;background:var(--pc);color:var(--tx)}.tabs button.on{background:var(--pri);color:#fff}
+.hd{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.w{font-weight:700;text-align:right;white-space:nowrap}
+.d{font-size:12px;color:var(--mut);margin-top:4px}.est{color:var(--pri);font-size:11px}
+table{border-collapse:collapse;width:100%}td,th{padding:6px;border-bottom:1px solid var(--bd);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}
+.st{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--bd)}.st b{color:var(--pri)}
+.warn{background:var(--pc);border-radius:10px;padding:9px;font-size:12px;margin:8px 0}
+.chk{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--tx);margin-top:8px}.chk input{width:auto}
+details summary{cursor:pointer;color:var(--pri);font-size:12px;margin-top:6px}.sec{display:none}.sec.on{display:block}
+
+.stp{flex:1;min-width:110px}.sc{display:flex;gap:4px}.sc button{width:40px;margin:0;padding:8px 0;font-size:20px;line-height:1;background:var(--pc);color:var(--tx);border-radius:8px}
+.sc input{text-align:center;min-width:0;flex:1;font-weight:600}.gx{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.gr{display:flex;gap:6px;align-items:flex-end;margin:6px 0}.tm{font-size:12px;padding-bottom:12px}.gr b.tm{padding-bottom:12px;min-width:56px}
+.dgs{width:100%;height:auto;display:block;background:var(--bg);border-radius:8px;margin-bottom:6px}
+.tg{display:flex;gap:8px;align-items:center;font-size:13px;margin:8px 0;color:var(--tx)}.tg input{width:22px;height:22px;flex:none}
+.stag{background:var(--pc);border-radius:10px;padding:8px;margin:8px 0}
+.seg{display:flex;gap:4px;margin:4px 0}.seg button{flex:1;margin:0;background:var(--pc);color:var(--tx)}.seg button.on{background:var(--pri);color:#fff}
+.nmi{width:100%;font-weight:700;font-size:15px;border:1px dashed var(--bd);background:transparent;padding:6px}.tabs button{padding:8px 2px;font-size:12px}
+.tabs{overflow-x:auto}.tabs button{flex:0 0 auto;padding:8px 10px;font-size:12px}
+#lockScreen{position:fixed;inset:0;background:var(--bg);z-index:999;display:flex;align-items:center;justify-content:center;padding:20px}
+#lockScreen .card{max-width:320px;width:100%;text-align:center}
+#lockScreen input{text-align:center;letter-spacing:2px;font-size:18px;margin-top:10px}
+#lockScreen button{width:100%;margin:12px 0 0}
+#lockErr{color:var(--pri);font-size:12px;min-height:16px;margin-top:6px}
+.credit{color:var(--mut);font-size:11px;text-align:center;margin:18px 0 4px}
+.bar{stroke-dasharray:1;animation:draw .8s ease both}.pop{animation:pop .3s ease both}
+@keyframes draw{from{stroke-dashoffset:1;opacity:0}1%{opacity:1}to{stroke-dashoffset:0}}@keyframes pop{from{opacity:0}to{opacity:1}}
+.gr{flex-wrap:wrap}.gr b.tm{flex-basis:100%;padding-bottom:0}.gr .stp{min-width:130px}.sc button{flex:0 0 36px;width:36px}.sc input{padding:8px 2px;min-width:44px}
+
+/* ===== app shell ===== */
+body{max-width:720px;padding:0 12px calc(84px + env(safe-area-inset-bottom,0px));font-size:15px}
+.appbar{position:sticky;top:0;z-index:20;background:var(--bg);margin:0 -12px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;border-bottom:1px solid var(--bd)}
+.bar1{display:flex;align-items:center;gap:8px}.bar1 h1{flex:1;margin:0;font-size:17px}
+.ib{margin:0;min-width:44px;height:44px;padding:0 12px;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:12px}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-top:8px;scrollbar-width:none}.chips button{flex:0 0 auto;margin:0;min-height:40px;border-radius:20px;background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+.chips button.on{background:var(--pri);color:#fff;border-color:var(--pri)}.chips small{opacity:.75;margin-left:5px}
+.tools{display:flex;gap:6px;margin-top:8px}.tools input{flex:1;min-width:0;height:42px}.tools button{margin:0;white-space:nowrap}
+.appbar [hidden],.kpis[hidden]{display:none}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--bd);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+.nav button{flex:1;max-width:200px;margin:0;background:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;font-size:12px}
+.nav button span{font-size:19px;line-height:28px;width:56px;border-radius:14px}.nav button.on{color:var(--pri)}.nav button.on span{background:var(--pc)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.kpi{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px}
+.kpi span{display:block;font-size:12px;color:var(--mut)}.kpi b{display:block;font-size:22px;font-variant-numeric:tabular-nums}.kpi.main{grid-column:1/-1;background:var(--pri);border-color:var(--pri);color:#fff}.kpi.main span{color:#fff;opacity:.85}.kpi.main b{font-size:30px}
+.card{border-radius:14px;padding:12px;margin:8px 0}td,th{font-variant-numeric:tabular-nums}
+input,select{min-height:42px;font-size:16px}button{min-height:42px}
+button.x{min-width:36px;min-height:36px}.sc button{min-height:42px}.seg button{min-height:42px}
+.mc .hd{align-items:center;cursor:pointer}.mc .hd .w{white-space:normal;max-width:40%;font-size:14px}.ib#themeB{font-size:20px}.mc .nmi{border-color:transparent;padding:2px 0;min-height:32px}.mc .nmi:focus{border-color:var(--bd)}
+.chev{font-size:18px;color:var(--mut);width:20px;transition:transform .15s}.mc.open .chev{transform:rotate(90deg)}
+.mc .cb{display:none;margin-top:10px;border-top:1px solid var(--bd);padding-top:10px}.mc.open .cb{display:block}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom,0px));max-width:480px;margin:auto;z-index:40;background:var(--tx);color:var(--bg);border-radius:12px;padding:6px 6px 6px 14px;display:flex;align-items:center;justify-content:space-between}.toast[hidden]{display:none}.toast button{margin:0}
+.empty{text-align:center;color:var(--mut);padding:30px 10px}
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="appRoot">
+<header class="appbar">
+<div class="bar1"><h1>🏗️ Steel Quantity</h1><button class="ib" id="themeB" aria-label="Light or dark theme">◐</button><button class="ib" id="newP">＋ New</button></div>
+<div class="chips" id="chips" hidden></div>
+<div class="tools" id="tools" hidden><input id="q" type="search" placeholder="Search by name…" aria-label="Search members"><button class="s" id="expB">Open all</button><button id="addQ">＋ Add</button></div>
+</header>
+<div id="newBox" class="warn" hidden><b>Start a new project?</b> All footings, columns, beams, slabs, staircases and chajjas, including your edits, will be erased, and settings go back to defaults (floors = 1). This cannot be undone.<br><button id="newYes">Erase and start new</button><button class="s" id="newNo">Cancel</button></div>
+<div class="sub" id="subt">Read from your Foundation Level &amp; Fourth Slab Level drawings · 12 m bar cutting plan included</div>
+<div class="kpis" id="kpis"></div>
+<div id="sum" class="sec on">
+  <div class="warn" id="note">Footing, column, strap-beam and slab/beam <b>reinforcement is read from your schedules</b>. <b>Estimated</b> (edit them): beam &amp; slab lengths scaled from plan, column height (4.5 m), pit raft size, link counts of “other links”.</div>
+  <div class="card"><b>Steel to purchase (bars of <span id="stk"></span> m, offcuts reused)</b><div style="overflow-x:auto"><table id="pt"></table></div><div id="pst" style="margin-top:6px"></div></div>
+  <div class="card"><b>By member (net steel)</b><div style="overflow-x:auto"><table id="tb"></table></div><div id="stats" style="margin-top:6px"></div></div>
+  <div class="card"><b>Cutting plan – which pieces share a bar</b><div id="cp"></div></div>
+  <button id="xl">⬇ Excel (.xlsx)</button><button id="pdf">⬇ PDF schedule</button><div id="msg" class="sub"></div>
+</div>
+
+<div id="foot" class="sec"><div id="fl_"></div><button class="s" id="addF">+ Add footing</button></div>
+<div id="col" class="sec"><div id="cl_"></div><button class="s" id="addC">+ Add column</button></div>
+<div id="beam" class="sec"><div id="bl"></div><button class="s" id="addB">+ Add beam</button></div>
+<div id="slab" class="sec"><div id="sl"></div>
+  <div class="card"><select id="addId"></select><button id="addS">+ Add slab</button></div></div>
+
+<div id="stair" class="sec"><div id="st_"></div><button class="s" id="addSt">+ Add staircase</button></div>
+<div id="chajja" class="sec"><div id="ch_"></div><button class="s" id="addCh">+ Add chajja</button></div>
+<div id="set" class="sec"><div class="card">
+  <div class="row"><div><label>Floors (typical slab+beam)</label><input id="fl" type="number"></div><div><label>Extra wastage % (binding etc.)</label><input id="wst" type="number"></div></div>
+  <div class="row"><div><label>Footing cover (mm)</label><input id="fc" type="number"></div><div><label>Column cover (mm)</label><input id="cc" type="number"></div></div>
+  <div class="row"><div><label>Slab cover (mm)</label><input id="sc" type="number"></div><div><label>Beam cover (mm)</label><input id="bc" type="number"></div></div>
+  <div class="row"><div hidden><label>Bar end anchorage (× dia)</label><input id="an" type="number"></div><div><label>Rate ₹/kg</label><input id="rate" type="number"></div></div>
+  <div class="row"><div><label>Stock bar length (m)</label><input id="stock" type="number" readonly></div><div><label>Column / stair lap (× dia)</label><input id="lap" type="number"></div><div><label>Column foot bend (mm)</label><input id="fb" type="number"></div></div>
+  <div class="row"><div><label>Set all column heights (m)</label><input id="chAll" type="number" value="4.5"></div><div><button class="s" id="applyH" style="margin-top:22px">Apply</button></div></div>
+  <label>Set all beams at once</label><div class="row"><select id="allFr" aria-label="Beam type"><option value="1">Framed</option><option value="0">Non-framed</option></select><select id="allSup" aria-label="Supports"><option value="e">End supports</option><option value="c">Continuous</option></select><button class="s" id="applyB">Apply</button></div>
+  <label>Beam concrete grade (lap length, IS 456)</label><select id="grade"><option>M20</option><option>M25</option><option>M30</option><option>M35</option><option>M40</option></select>
+  <label class="chk"><input type="checkbox" id="topLap"> Beam top bars: lap × 1.4 where cover is under 2 × dia</label>
+  <label class="chk"><input type="checkbox" id="hook"> Slab bars: add 150 mm end hooks (note 12)</label>
+  <button class="s" id="reset">Reset all to drawing</button></div>
+  <div class="sub">Footing: bottom mesh both ways, bars = size − 2·cover, spacing per schedule; top T10@200 where depth ≥ 900. Column: bars = height + (footing depth − 100) + foot bend + lap above; links in end zones max(D, H/6, 450) at Z1 spacing, mid at Z2 spacing; each link 2(b+D−4·cover)+10d (“other links” ≈ half-size). Beam &amp; slab rules as before. <b>Cutting plan</b>: all pieces of one dia are packed into stock bars (first-fit decreasing), so an 8 m beam bar and a 4 m column bar share one 12 m bar; pieces longer than the stock length are lapped. Weight = d²/162.</div>
+</div>
+
+<nav class="nav" id="nav"><button data-n="sum"><span>📊</span>Summary</button><button data-n="mem"><span>🧱</span>Members</button><button data-n="set"><span>⚙️</span>Settings</button></nav>
+<div class="toast" id="toast" hidden><span id="toastT"></span><button id="undoB">Undo</button></div>
+<script src="app.js"></script>
+<div class="credit">Design by Er. Shivraj A. Adhav</div>
+</div>
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+</script>
+</body>
+</html>
